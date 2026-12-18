@@ -1,10 +1,68 @@
-#Take an income
-#Take an expense
-#View all transactions
-#View the current balance
-#View total income and expenses
-#Exit application
+from datetime import datetime
 
+class Account:
+    def __init__(self, balance, transaction_list):
+        self.balance = balance
+        self.transaction_list = transaction_list
+        self.tempSum = 0
+
+    def add_money(self, amount):
+        self.balance += amount
+        self.transaction_list.append(Transaction(amount, 1))
+
+    def remove_money(self, amount):
+        self.balance -= amount
+        self.transaction_list.append(Transaction(amount, 0))
+
+    def displayTransactionHistory(self):
+        for item in self.transaction_list:
+            if item.sign == 1:
+                print(f"+£{item.amount}   {item.date}")
+            else:
+                print(f"-£{item.amount}   {item.date}")
+
+    def incomeTransactionHistory(self):
+        tempSum = 0
+        for item in self.transaction_list:
+            if item.sign == 1:
+                tempSum += item.amount
+
+        return tempSum
+
+    def displayIncomeTransactionHistory(self):
+        tempSum = 0
+        for item in self.transaction_list:
+            if item.sign == 1:
+                tempSum += item.amount
+                print(f"£{item.amount}")
+
+        print(f"Total income of £{tempSum}")
+        
+    def expenseTransactionHistory(self):
+        tempSum = 0
+        for item in self.transaction_list:
+            if item.sign == 0:
+                tempSum += item.amount
+
+        return tempSum
+
+    def displayExpenseTransactionHistory(self):
+        tempSum = 0
+        for item in self.transaction_list:
+            if item.sign == 0:
+                tempSum += item.amount
+                print(f"£{item.amount}")
+
+        print(f"Total expenses of £{tempSum}")
+
+    def display_balance(self):
+        return self.balance
+
+class Transaction:
+    def __init__(self, amount, sign):
+        self.amount = amount
+        self.sign = sign
+        self.date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 #Main loop
 
@@ -13,10 +71,7 @@ def main() -> None:
     repeatedIncorrectInput = 0
     incomeValue = int
     expenseValue = int
-    balance = 0
-    transactionsList = []
-    incomeTransactions = []
-    expenseTransactions = []
+    profile = Account(0, [])
 
     while running:
         print('''\n1. Add an income
@@ -53,7 +108,7 @@ def main() -> None:
                     break
 
             if incomeValue != 0:
-                balance = addIncome(incomeValue, balance, transactionsList, incomeTransactions)
+                profile.add_money(incomeValue)
 
         elif option == "2": # Add an expense
             repeatedIncorrectInput = 0
@@ -78,30 +133,26 @@ def main() -> None:
                     break
 
             if expenseValue != 0:
-                balance = addExpense(expenseValue, balance, transactionsList, expenseTransactions)
+                profile.remove_money(expenseValue)
         
         elif option == "3": # View previous transactions
             repeatedIncorrectInput = 0
 
-            if transactionsList:
-
-                transactionListLength = len(transactionsList)
-                printTransactions(transactionsList, transactionListLength)
+            profile.displayTransactionHistory()
                         
 
         elif option == "4": # View current balance
             repeatedIncorrectInput = 0
-            print(f"Current balance: £{balance:.2f}")
+
+            print(f"Current balance: £{profile.display_balance()}")
         
         elif option == "5": # View total income
             repeatedIncorrectInput = 0
-            if incomeTransactions:
-                print(f"Total income of £{sum(incomeTransactions, start=0):.2f}")
+            profile.displayIncomeTransactionHistory()
 
         elif option == "6": # View total expenses
             repeatedIncorrectInput = 0
-            if expenseTransactions:
-                print(f"Total expense of £{sum(expenseTransactions, start=0):.2f}")
+            profile.displayExpenseTransactionHistory()
 
         elif option == "7": # Terminate program
             running = False
@@ -120,27 +171,6 @@ def countDecimal(s: str) -> int: # Returns the amount of decimals in a string.
     if "." in s:
         return len(s.split(".")[1])
     return 0
-
-def addIncome(value: float, bal: float, transactions: list[str], income: list[float]) -> float: # Update balance, and previous transactions.
-    
-    transactionInput = "+" + str(value)
-    transactions.append(transactionInput)
-    income.append(value)
-    return bal + value
-
-def addExpense(value: float, bal: float, transactions: list[str], expense: list[float]) -> float: # Update balance, and previous transactions.
-    
-    transactionInput = "-" + str(value)
-    transactions.append(transactionInput)
-    expense.append(value)
-    return bal - value
-
-def printTransactions(transactions: list[str], length: int) -> None: # Prints the contents of the transaction list.
-
-    print("The transactions that have been made so far:")
-
-    for i in range(0, length):
-        print(transactions[i])
 
 if __name__ == "__main__":
     main()
